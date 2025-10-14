@@ -2,7 +2,8 @@ PROJECT = audiometer-firmware
 BUILD_DIR = bin
 
 SHARED_DIR = ../lib
-CFILES = main.c
+CFILES += main.c \
+		  i2s.c
 
 # TODO - you will need to edit these two lines!
 DEVICE=stm32f411ceu6
