@@ -1,6 +1,8 @@
 #ifndef ARM_SIN_32_H
 #define ARM_SIN_32_H
 
+#define PI 3.1415927f
+
 #define FAST_MATH_TABLE_SIZE  512
 #define float32_t float
 

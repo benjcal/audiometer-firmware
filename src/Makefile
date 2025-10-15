@@ -4,10 +4,12 @@ BUILD_DIR = bin
 SHARED_DIR = ../lib
 CFILES += main.c \
 		  i2s.c \
+		  usb.c \
+		  led.c \
 		  arm_sin_f32.c
 
 # TODO - you will need to edit these two lines!
-DEVICE=stm32f411ceu6
+DEVICE=stm32f405rgt6
 
 # You shouldn't have to edit anything below here.
 VPATH += $(SHARED_DIR)
