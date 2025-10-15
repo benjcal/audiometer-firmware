@@ -5,7 +5,7 @@ SHARED_DIR = ../lib
 CFILES += main.c \
 		  i2s.c \
 		  usb.c \
-		  led.c \
+		  gpio.c \
 		  arm_sin_f32.c
 
 # TODO - you will need to edit these two lines!

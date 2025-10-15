@@ -33,7 +33,7 @@
 
 BUILD_DIR ?= bin
 OPT ?= -Os
-CSTD ?= -std=c99
+CSTD ?= -std=c11
 
 # Be silent per default, but 'make V=1' will show all compiler calls.
 # If you're insane, V=99 will print out all sorts of things.
@@ -157,12 +157,9 @@ $(PROJECT).elf: $(OBJS) $(LDSCRIPT) $(LIBDEPS)
 
 %.flash: %.elf
 	@printf "  FLASH\t$<\n"
-	gdb -nx --batch \
-	-ex 'target extended-remote /dev/ttyACM0' \
-	-ex 'monitor tpwr enable'\
 
 	gdb -nx --batch \
-	-ex 'target extended-remote /dev/ttyACM0' \
+	-ex 'target extended-remote /dev/serial/by-id/usb-Black_Magic_Debug_Black_Magic_Probe_v1.10.2_98B6D08E-if00' \
 	-ex 'monitor swdp_scan' \
 	-ex 'attach 1' \
 	-ex 'load' \
