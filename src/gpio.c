@@ -6,7 +6,7 @@
 
 #include "gpio.h"
 
-void gpio_init_pin(const gpio_pin* pin)
+void gpio_init_pin(const gpio_pin_t* pin)
 {
     uint32_t port    = pin->gp_port;
     uint16_t pinmask = pin->gp_pin;
@@ -32,22 +32,22 @@ void gpio_init_pin(const gpio_pin* pin)
             pinmask);
 }
 
-void gpio_init_pins(const gpio_pin* pins, size_t count)
+void gpio_init_pins(const gpio_pin_t* pins, size_t count)
 {
     for (size_t i = 0; i < count; i++)
         gpio_init_pin(&pins[i]);
 }
 
-void gpio_pin_set(const gpio_pin* pin)
+void gpio_pin_set(const gpio_pin_t* pin)
 {
     gpio_set(pin->gp_port, pin->gp_pin);
 }
 
-void gpio_pin_clear(const gpio_pin* pin)
+void gpio_pin_clear(const gpio_pin_t* pin)
 {
     gpio_clear(pin->gp_port, pin->gp_pin);
 }
-void gpio_pin_toggle(const gpio_pin* pin)
+void gpio_pin_toggle(const gpio_pin_t* pin)
 {
     gpio_toggle(pin->gp_port, pin->gp_pin);
 }

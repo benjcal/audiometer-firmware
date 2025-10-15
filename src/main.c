@@ -1,5 +1,3 @@
-#include <string.h>
-
 #include <libopencm3/stm32/rcc.h>
 
 #include "arm_sin_f32.h"
@@ -12,14 +10,14 @@ static void setup_clocks(void)
     rcc_clock_setup_pll(&rcc_hse_12mhz_3v3[RCC_CLOCK_3V3_168MHZ]);
 }
 
-const gpio_pin led_status = {
+const gpio_pin_t led_status = {
     .gp_port  = GPIOA,
     .gp_pin   = GPIO15,
     .gp_mode  = GPIO_MODE_OUTPUT,
     .gp_level = 0
 };
 
-const i2s_config i2s3 = {
+const i2s_config_t i2s3 = {
     .i2s_instance    = SPI3,
     .i2s_pll_n       = 369,
     .i2s_pll_r       = 2,
@@ -56,6 +54,23 @@ const i2s_config i2s3 = {
     },
 };
 
+usb_config_t usb = {
+    .pins = {
+        {
+            .gp_port = GPIOA,
+            .gp_pin  = GPIO11,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF10,
+        },
+        {
+            .gp_port = GPIOA,
+            .gp_pin  = GPIO12,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF10,
+        },
+    }
+};
+
 int main(void)
 {
     setup_clocks();
@@ -65,7 +80,7 @@ int main(void)
     gpio_init_pin(&led_status);
     gpio_pin_set(&led_status);
 
-    setup_usb();
+    usb_init(&usb);
 
 #define SAMPLE_RATE 48000
     float f         = 1000; // sine frequency
@@ -79,27 +94,27 @@ int main(void)
             i2s_send_sample(&i2s3, sample);
         }
 
-        /* USB echo */
-        if (usb_data_available()) {
-            char buf[64] = { 0 };
-            usb_read_data(buf, 64);
+        // /* USB echo */
+        // if (usb_data_available()) {
+        //     char buf[64] = { 0 };
+        //     usb_read_data(buf, 64);
 
-            switch (buf[0]) {
-            case '\r':
-                strncpy(buf, "\n\r", 64);
-                break;
+        //     switch (buf[0]) {
+        //     case '\r':
+        //         strncpy(buf, "\n\r", 64);
+        //         break;
 
-            case 0x7f:
-                strncpy(buf, "\b \b", 64);
-                break;
+        //     case 0x7f:
+        //         strncpy(buf, "\b \b", 64);
+        //         break;
 
-            default:
-                break;
-            }
+        //     default:
+        //         break;
+        //     }
 
-            usb_send(buf, strlen(buf));
-        }
+        //     usb_send(buf, strlen(buf));
+        // }
 
-        usb_poll();
+        usb_poll(&usb);
     }
 }

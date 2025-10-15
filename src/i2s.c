@@ -5,7 +5,7 @@
 #include "gpio.h"
 #include "i2s.h"
 
-void i2s_init(const i2s_config* i2s)
+void i2s_init(const i2s_config_t* i2s)
 {
     switch (i2s->i2s_instance) {
     case SPI2:
@@ -117,18 +117,18 @@ void i2s_init(const i2s_config* i2s)
 //     SPI3_I2SCFGR |= SPI_I2SCFGR_I2SE;
 // }
 
-bool i2s_is_ready(const i2s_config* i2s)
+bool i2s_is_ready(const i2s_config_t* i2s)
 {
 
     return (SPI_SR(i2s->i2s_instance) & SPI_SR_TXE);
 }
 
-void i2s_send_sample(const i2s_config* i2s, uint16_t sample)
+void i2s_send_sample(const i2s_config_t* i2s, uint16_t sample)
 {
     SPI_DR(i2s->i2s_instance) = sample;
 }
 
-bool i2s_next_is_right(const i2s_config* i2s)
+bool i2s_next_is_right(const i2s_config_t* i2s)
 {
     return (SPI_SR(i2s->i2s_instance) & SPI_SR_CHSIDE);
 }
