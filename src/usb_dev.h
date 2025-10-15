@@ -15,5 +15,6 @@ extern const struct usb_config_descriptor usb_dev_config;
 extern const char*                        usb_dev_usb_strings[];
 extern uint8_t                            usb_dev_usbd_control_buffer[128];
 extern void                               cdcacm_set_config(usbd_device* usbd_dev, uint16_t wValue);
+extern char                               usb_dev_rx_buffer[256];
 
 #endif

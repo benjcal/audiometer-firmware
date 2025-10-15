@@ -4,10 +4,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <libopencm3/stm32/gpio.h>
-#include <libopencm3/stm32/rcc.h>
-#include <libopencm3/stm32/spi.h>
-
 #include "gpio.h"
 
 #define I2S_MODE_MASTER_TX 1

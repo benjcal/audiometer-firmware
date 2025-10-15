@@ -14,8 +14,6 @@ typedef struct gpio_pin_t {
     uint8_t  gp_level : 1; // 0 or 1
 } gpio_pin_t;
 
-#define GPIO_MODE_DEFAULT GPIO_MODE_INPUT
-
 void gpio_init_pin(const gpio_pin_t*);
 void gpio_init_pins(const gpio_pin_t*, size_t count);
 void gpio_pin_set(const gpio_pin_t*);

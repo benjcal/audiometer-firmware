@@ -1,4 +1,6 @@
 #include <libopencm3/stm32/rcc.h>
+#include <libopencm3/stm32/spi.h>
+#include <string.h>
 
 #include "arm_sin_f32.h"
 #include "gpio.h"
@@ -75,18 +77,18 @@ int main(void)
 {
     setup_clocks();
 
-    i2s_init(&i2s3);
-
     gpio_init_pin(&led_status);
     gpio_pin_set(&led_status);
 
+    i2s_init(&i2s3);
     usb_init(&usb);
 
+    /******* Sine Experiment *********/
+    // Needs refacroting
 #define SAMPLE_RATE 48000
     float f         = 1000; // sine frequency
     int   amplitude = 0x7FFF;
-
-    int n = 0;
+    int   n         = 0;
 
     while (1) {
         if (i2s_is_ready(&i2s3)) {
@@ -94,26 +96,25 @@ int main(void)
             i2s_send_sample(&i2s3, sample);
         }
 
-        // /* USB echo */
-        // if (usb_data_available()) {
-        //     char buf[64] = { 0 };
-        //     usb_read_data(buf, 64);
+        if (usb_available(&usb)) {
+            char buf[64] = { 0 };
+            usb_read(&usb, buf, 64);
 
-        //     switch (buf[0]) {
-        //     case '\r':
-        //         strncpy(buf, "\n\r", 64);
-        //         break;
+            switch (buf[0]) {
+            case '\r':
+                strncpy(buf, "\n\r", 64);
+                usb_write(&usb, buf, strlen(buf));
+                break;
 
-        //     case 0x7f:
-        //         strncpy(buf, "\b \b", 64);
-        //         break;
+            case 0x7f:
+                strncpy(buf, "\b \b", 64);
+                usb_write(&usb, buf, strlen(buf));
+                break;
 
-        //     default:
-        //         break;
-        //     }
-
-        //     usb_send(buf, strlen(buf));
-        // }
+            default:
+                usb_write(&usb, buf, strlen(buf));
+            }
+        }
 
         usb_poll(&usb);
     }

@@ -1,5 +1,3 @@
-#include <assert.h>
-#include <stdbool.h>
 #include <stdint.h>
 
 #include <libopencm3/stm32/rcc.h>

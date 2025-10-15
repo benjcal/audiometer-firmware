@@ -2,6 +2,7 @@
 
 #include <libopencm3/usb/cdc.h>
 #include <libopencm3/usb/usbd.h>
+#include <string.h>
 
 #include "usb_dev.h"
 
@@ -150,6 +151,7 @@ const char* usb_dev_usb_strings[] = {
 
 /* Buffer to be used for control requests. */
 uint8_t usb_dev_usbd_control_buffer[128];
+char    usb_dev_rx_buffer[256];
 
 static enum usbd_request_return_codes cdcacm_control_request(usbd_device* usbd_dev,
     struct usb_setup_data* req, uint8_t** buf, uint16_t* len,
@@ -185,10 +187,7 @@ static void cdcacm_data_rx_cb(usbd_device* usbd_dev, uint8_t ep)
     char buf[64];
     int  len = usbd_ep_read_packet(usbd_dev, 0x01, buf, 64);
 
-    if (len) {
-        while (usbd_ep_write_packet(usbd_dev, 0x82, buf, len) == 0)
-            ;
-    }
+    strncat(usb_dev_rx_buffer, buf, 255);
 }
 
 void cdcacm_set_config(usbd_device* usbd_dev, uint16_t wValue)
