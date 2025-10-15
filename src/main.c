@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <string.h>
 
 #include <libopencm3/stm32/rcc.h>
@@ -20,7 +19,6 @@ const gpio_pin led_status = {
     .gp_level = 0
 };
 
-// FIXME: make mode, data_format and mlck_mode defines
 const i2s_config i2s3 = {
     .i2s_instance    = SPI3,
     .i2s_pll_n       = 369,
@@ -30,32 +28,30 @@ const i2s_config i2s3 = {
     .i2s_std         = I2S_STD_PHILIPS,
     .i2s_mclk_mode   = I2S_MCLK_ENABLED,
     .i2s_data_format = I2S_FORMAT_16,
-
-    .i2s_pins
-    = {
+    .i2s_pins        = {
         {
-            .gp_port = GPIOA,
-            .gp_pin  = GPIO4,
-            .gp_mode = GPIO_MODE_AF,
-            .gp_af   = GPIO_AF6,
+                   .gp_port = GPIOA,
+                   .gp_pin  = GPIO4,
+                   .gp_mode = GPIO_MODE_AF,
+                   .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port = GPIOB,
-            .gp_pin  = GPIO3,
-            .gp_mode = GPIO_MODE_AF,
-            .gp_af   = GPIO_AF6,
+                   .gp_port = GPIOB,
+                   .gp_pin  = GPIO3,
+                   .gp_mode = GPIO_MODE_AF,
+                   .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port = GPIOB,
-            .gp_pin  = GPIO5,
-            .gp_mode = GPIO_MODE_AF,
-            .gp_af   = GPIO_AF6,
+                   .gp_port = GPIOB,
+                   .gp_pin  = GPIO5,
+                   .gp_mode = GPIO_MODE_AF,
+                   .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port = GPIOC,
-            .gp_pin  = GPIO7,
-            .gp_mode = GPIO_MODE_AF,
-            .gp_af   = GPIO_AF6,
+                   .gp_port = GPIOC,
+                   .gp_pin  = GPIO7,
+                   .gp_mode = GPIO_MODE_AF,
+                   .gp_af   = GPIO_AF6,
         },
     },
 };
