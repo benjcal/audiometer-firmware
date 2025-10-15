@@ -5,7 +5,6 @@
 
 static void i2s3_gpio_setup(void)
 {
-
     /* GPIOs for I2S3 (SparkFun MicroMod)
      *
      * PA4 AF6 I2S3_WS  -> AUD_LRCLK
@@ -17,36 +16,28 @@ static void i2s3_gpio_setup(void)
     const gpio_pin I2S3_pins[] = {
         {
 
-            .gp_port  = GPIOA,
-            .gp_pin   = GPIO4,
-            .gp_mode  = GPIO_MODE_AF,
-            .gp_pupd  = GPIO_PUPD_NONE,
-            .gp_af    = GPIO_AF6,
-            .gp_level = 0,
+            .gp_port = GPIOA,
+            .gp_pin  = GPIO4,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port  = GPIOB,
-            .gp_pin   = GPIO3,
-            .gp_mode  = GPIO_MODE_AF,
-            .gp_pupd  = GPIO_PUPD_NONE,
-            .gp_af    = GPIO_AF6,
-            .gp_level = 0,
+            .gp_port = GPIOB,
+            .gp_pin  = GPIO3,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port  = GPIOB,
-            .gp_pin   = GPIO5,
-            .gp_mode  = GPIO_MODE_AF,
-            .gp_pupd  = GPIO_PUPD_NONE,
-            .gp_af    = GPIO_AF6,
-            .gp_level = 0,
+            .gp_port = GPIOB,
+            .gp_pin  = GPIO5,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF6,
         },
         {
-            .gp_port  = GPIOC,
-            .gp_pin   = GPIO7,
-            .gp_mode  = GPIO_MODE_AF,
-            .gp_pupd  = GPIO_PUPD_NONE,
-            .gp_af    = GPIO_AF6,
-            .gp_level = 0,
+            .gp_port = GPIOC,
+            .gp_pin  = GPIO7,
+            .gp_mode = GPIO_MODE_AF,
+            .gp_af   = GPIO_AF6,
         }
     };
 
@@ -63,7 +54,7 @@ static void i2s3_pll_setup(void)
     while (!(RCC_CR & RCC_CR_PLLI2SRDY)) { }
 }
 
-void i2s3_setup(void)
+void i2s3_init(void)
 {
     rcc_periph_clock_enable(RCC_SPI3);
     i2s3_pll_setup();
@@ -77,4 +68,19 @@ void i2s3_setup(void)
 
     /* Enable I2S */
     SPI3_I2SCFGR |= SPI_I2SCFGR_I2SE;
+}
+
+bool i2s3_is_ready(void)
+{
+    return (SPI3_SR & SPI_SR_TXE);
+}
+
+void i2s3_send_sample(uint16_t sample)
+{
+    SPI3_DR = sample;
+}
+
+bool i2s3_next_is_right(void)
+{
+    return (SPI3_SR & SPI_SR_CHSIDE);
 }

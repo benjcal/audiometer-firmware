@@ -7,147 +7,146 @@
 
 #include "usb.h"
 
-
-static usbd_device* usbd_dev = NULL;
-static char rx_buf[64];
-static int rx_len = 0;
+static usbd_device*  usbd_dev = NULL;
+static char          rx_buf[64];
+static int           rx_len   = 0;
 static volatile bool rx_ready = false;
-static volatile bool tx_ready = false;
+static volatile bool tx_ready = true;
 
 static const struct usb_device_descriptor dev = {
-    .bLength = USB_DT_DEVICE_SIZE,
-    .bDescriptorType = USB_DT_DEVICE,
-    .bcdUSB = 0x0200,
-    .bDeviceClass = USB_CLASS_CDC,
-    .bDeviceSubClass = 0,
-    .bDeviceProtocol = 0,
-    .bMaxPacketSize0 = 64,
-    .idVendor = 0x1209,
-    .idProduct = 0x0001,
-    .bcdDevice = 0x0200,
-    .iManufacturer = 1,
-    .iProduct = 2,
-    .iSerialNumber = 3,
+    .bLength            = USB_DT_DEVICE_SIZE,
+    .bDescriptorType    = USB_DT_DEVICE,
+    .bcdUSB             = 0x0200,
+    .bDeviceClass       = USB_CLASS_CDC,
+    .bDeviceSubClass    = 0,
+    .bDeviceProtocol    = 0,
+    .bMaxPacketSize0    = 64,
+    .idVendor           = 0x1209,
+    .idProduct          = 0x0001,
+    .bcdDevice          = 0x0200,
+    .iManufacturer      = 1,
+    .iProduct           = 2,
+    .iSerialNumber      = 3,
     .bNumConfigurations = 1,
 };
 
 static const struct usb_endpoint_descriptor comm_endp[] = { {
-    .bLength = USB_DT_ENDPOINT_SIZE,
-    .bDescriptorType = USB_DT_ENDPOINT,
+    .bLength          = USB_DT_ENDPOINT_SIZE,
+    .bDescriptorType  = USB_DT_ENDPOINT,
     .bEndpointAddress = 0x83,
-    .bmAttributes = USB_ENDPOINT_ATTR_INTERRUPT,
-    .wMaxPacketSize = 16,
-    .bInterval = 255,
+    .bmAttributes     = USB_ENDPOINT_ATTR_INTERRUPT,
+    .wMaxPacketSize   = 16,
+    .bInterval        = 255,
 } };
 
 static const struct usb_endpoint_descriptor data_endp[] = {
     {
-        .bLength = USB_DT_ENDPOINT_SIZE,
-        .bDescriptorType = USB_DT_ENDPOINT,
+        .bLength          = USB_DT_ENDPOINT_SIZE,
+        .bDescriptorType  = USB_DT_ENDPOINT,
         .bEndpointAddress = 0x01,
-        .bmAttributes = USB_ENDPOINT_ATTR_BULK,
-        .wMaxPacketSize = 64,
-        .bInterval = 1,
+        .bmAttributes     = USB_ENDPOINT_ATTR_BULK,
+        .wMaxPacketSize   = 64,
+        .bInterval        = 1,
     },
     {
-        .bLength = USB_DT_ENDPOINT_SIZE,
-        .bDescriptorType = USB_DT_ENDPOINT,
+        .bLength          = USB_DT_ENDPOINT_SIZE,
+        .bDescriptorType  = USB_DT_ENDPOINT,
         .bEndpointAddress = 0x82,
-        .bmAttributes = USB_ENDPOINT_ATTR_BULK,
-        .wMaxPacketSize = 64,
-        .bInterval = 1,
+        .bmAttributes     = USB_ENDPOINT_ATTR_BULK,
+        .wMaxPacketSize   = 64,
+        .bInterval        = 1,
     }
 };
 
 static const struct {
-    struct usb_cdc_header_descriptor header;
+    struct usb_cdc_header_descriptor          header;
     struct usb_cdc_call_management_descriptor call_mgmt;
-    struct usb_cdc_acm_descriptor acm;
-    struct usb_cdc_union_descriptor cdc_union;
+    struct usb_cdc_acm_descriptor             acm;
+    struct usb_cdc_union_descriptor           cdc_union;
 } __attribute__((packed)) cdcacm_functional_descriptors = {
     .header = {
-        .bFunctionLength = sizeof(struct usb_cdc_header_descriptor),
-        .bDescriptorType = CS_INTERFACE,
+        .bFunctionLength    = sizeof(struct usb_cdc_header_descriptor),
+        .bDescriptorType    = CS_INTERFACE,
         .bDescriptorSubtype = USB_CDC_TYPE_HEADER,
-        .bcdCDC = 0x0110,
+        .bcdCDC             = 0x0110,
     },
     .call_mgmt = {
-        .bFunctionLength = sizeof(struct usb_cdc_call_management_descriptor),
-        .bDescriptorType = CS_INTERFACE,
+        .bFunctionLength    = sizeof(struct usb_cdc_call_management_descriptor),
+        .bDescriptorType    = CS_INTERFACE,
         .bDescriptorSubtype = USB_CDC_TYPE_CALL_MANAGEMENT,
-        .bmCapabilities = 0,
-        .bDataInterface = 1,
+        .bmCapabilities     = 0,
+        .bDataInterface     = 1,
     },
     .acm = {
-        .bFunctionLength = sizeof(struct usb_cdc_acm_descriptor),
-        .bDescriptorType = CS_INTERFACE,
+        .bFunctionLength    = sizeof(struct usb_cdc_acm_descriptor),
+        .bDescriptorType    = CS_INTERFACE,
         .bDescriptorSubtype = USB_CDC_TYPE_ACM,
-        .bmCapabilities = 0,
+        .bmCapabilities     = 0,
     },
     .cdc_union = {
-        .bFunctionLength = sizeof(struct usb_cdc_union_descriptor),
-        .bDescriptorType = CS_INTERFACE,
-        .bDescriptorSubtype = USB_CDC_TYPE_UNION,
-        .bControlInterface = 0,
+        .bFunctionLength        = sizeof(struct usb_cdc_union_descriptor),
+        .bDescriptorType        = CS_INTERFACE,
+        .bDescriptorSubtype     = USB_CDC_TYPE_UNION,
+        .bControlInterface      = 0,
         .bSubordinateInterface0 = 1,
     }
 };
 
 static const struct usb_interface_descriptor comm_iface[] = { {
-    .bLength = USB_DT_INTERFACE_SIZE,
-    .bDescriptorType = USB_DT_INTERFACE,
-    .bInterfaceNumber = 0,
-    .bAlternateSetting = 0,
-    .bNumEndpoints = 1,
-    .bInterfaceClass = USB_CLASS_CDC,
+    .bLength            = USB_DT_INTERFACE_SIZE,
+    .bDescriptorType    = USB_DT_INTERFACE,
+    .bInterfaceNumber   = 0,
+    .bAlternateSetting  = 0,
+    .bNumEndpoints      = 1,
+    .bInterfaceClass    = USB_CLASS_CDC,
     .bInterfaceSubClass = USB_CDC_SUBCLASS_ACM,
     .bInterfaceProtocol = USB_CDC_PROTOCOL_AT,
-    .iInterface = 0,
-    .endpoint = comm_endp,
-    .extra = &cdcacm_functional_descriptors,
-    .extralen = sizeof(cdcacm_functional_descriptors),
+    .iInterface         = 0,
+    .endpoint           = comm_endp,
+    .extra              = &cdcacm_functional_descriptors,
+    .extralen           = sizeof(cdcacm_functional_descriptors),
 } };
 
 static const struct usb_interface_descriptor data_iface[] = { {
-    .bLength = USB_DT_INTERFACE_SIZE,
-    .bDescriptorType = USB_DT_INTERFACE,
-    .bInterfaceNumber = 1,
-    .bAlternateSetting = 0,
-    .bNumEndpoints = 2,
-    .bInterfaceClass = USB_CLASS_DATA,
+    .bLength            = USB_DT_INTERFACE_SIZE,
+    .bDescriptorType    = USB_DT_INTERFACE,
+    .bInterfaceNumber   = 1,
+    .bAlternateSetting  = 0,
+    .bNumEndpoints      = 2,
+    .bInterfaceClass    = USB_CLASS_DATA,
     .bInterfaceSubClass = 0,
     .bInterfaceProtocol = 0,
-    .iInterface = 0,
-    .endpoint = data_endp,
+    .iInterface         = 0,
+    .endpoint           = data_endp,
 } };
 
 static const struct usb_interface ifaces[] = {
     {
         .num_altsetting = 1,
-        .altsetting = comm_iface,
+        .altsetting     = comm_iface,
     },
     {
         .num_altsetting = 1,
-        .altsetting = data_iface,
+        .altsetting     = data_iface,
     },
 };
 
 static const struct usb_config_descriptor config = {
-    .bLength = USB_DT_CONFIGURATION_SIZE,
-    .bDescriptorType = USB_DT_CONFIGURATION,
-    .wTotalLength = 0,
-    .bNumInterfaces = 2,
+    .bLength             = USB_DT_CONFIGURATION_SIZE,
+    .bDescriptorType     = USB_DT_CONFIGURATION,
+    .wTotalLength        = 0,
+    .bNumInterfaces      = 2,
     .bConfigurationValue = 1,
-    .iConfiguration = 0,
-    .bmAttributes = 0x80,
-    .bMaxPower = 0x32,
-    .interface = ifaces,
+    .iConfiguration      = 0,
+    .bmAttributes        = 0x80,
+    .bMaxPower           = 0x32,
+    .interface           = ifaces,
 };
 
 static const char* usb_strings[] = {
     "21 Whales Designs", // iManufacturer
-    "USB CDC Device", // iProduct
-    "00000", // iSerialNumber
+    "USB CDC Device",    // iProduct
+    "00000",             // iSerialNumber
 
 };
 
@@ -179,7 +178,7 @@ static void cdcacm_data_rx_cb(usbd_device* l_usbd_dev, uint8_t ep)
     (void)ep;
 
     if (!rx_ready) {
-        rx_len = usbd_ep_read_packet(l_usbd_dev, 0x01, rx_buf, sizeof(rx_buf));
+        rx_len   = usbd_ep_read_packet(l_usbd_dev, 0x01, rx_buf, sizeof(rx_buf));
         rx_ready = true;
     }
 }
