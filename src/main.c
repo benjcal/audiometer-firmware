@@ -88,8 +88,17 @@ int main(void)
             char buf[64] = { 0 };
             usb_read_data(buf, 64);
 
-            if (buf[0] == '\r') {
-                sprintf(buf, "\n\r");
+            switch (buf[0]) {
+            case '\r':
+                strncpy(buf, "\n\r", 64);
+                break;
+
+            case 0x7f:
+                strncpy(buf, "\b \b", 64);
+                break;
+
+            default:
+                break;
             }
 
             usb_send(buf, strlen(buf));
