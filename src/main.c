@@ -12,8 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define M_PI 3.14159265358979323846
-
 #include "i2s.h"
 
 static void setup_clocks(void)
@@ -202,7 +200,6 @@ static enum usbd_request_return_codes cdcacm_control_request(usbd_device* usbd_d
     return USBD_REQ_NOTSUPP;
 }
 
-
 static void cdcacm_data_rx_cb(usbd_device* usbd_dev, uint8_t ep)
 {
     (void)ep;
@@ -273,10 +270,10 @@ int main(void)
     while (1) {
         /* Send dummy stereo samples */
         if (SPI2_SR & SPI_SR_TXE) {
-            int16_t sample = (SPI2_SR & SPI_SR_CHSIDE) ? (int16_t)(32767.0 * sin(2.0 * M_PI * 1000 * n / 48000))
-             : 0x0003;
-             n++;
-            if (n == 48000) n=0;
+            int16_t sample = (SPI2_SR & SPI_SR_CHSIDE) ? 0xDEAF : 0x0003;
+            n++;
+            if (n == 48000)
+                n = 0;
             SPI2_DR = sample;
         }
 

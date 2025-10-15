@@ -3,7 +3,8 @@ BUILD_DIR = bin
 
 SHARED_DIR = ../lib
 CFILES += main.c \
-		  i2s.c
+		  i2s.c \
+		  arm_sin_f32.c
 
 # TODO - you will need to edit these two lines!
 DEVICE=stm32f411ceu6
